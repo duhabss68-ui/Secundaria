@@ -18,7 +18,7 @@
     --bg: #eef3f4; --card: #ffffff; --texto: #13232a; --suave: #566a71; --borde: #dbe5e7;
     --ok: #1d8049; --ok-bg: #e2f4e8; --pend: #9a6200; --pend-bg: #fdf0d8; --no: #b8352a; --no-bg: #fbe5e2;
     /* mensaje del maestro y observaciones */
-    --msj-bg: #fff6e3; --msj-bg2: #ffe8b8; --msj-borde: #f2a541; --msj-texto: #3d2a00; --msj-eti: #8a5300;
+    --msj-bg: #fff6e3; --msj-bg2: #ffe8b8; --msj-borde: #f2a541; --msj-texto: #3d2a00; --msj-eti: #8a5300; --bz-bg: rgba(255,255,255,.6);
     --obs-bg: #e6f5f4; --obs-borde: #1a9e9a; --obs-eti: #0d6b68;
     --sombra: 0 1px 2px rgba(15,76,92,.06), 0 6px 20px rgba(15,76,92,.08);
     --radio: 16px;
@@ -28,7 +28,7 @@
     :root:not([data-theme="light"]) {
       --bg: #0c181c; --card: #14252a; --texto: #e7eff1; --suave: #96aab0; --borde: #24393f;
       --ok: #62d394; --ok-bg: #163226; --pend: #f3bb5f; --pend-bg: #382b13; --no: #ff8f82; --no-bg: #3b1c19;
-      --msj-bg: #3a2a0c; --msj-bg2: #4a3410; --msj-borde: #f2a541; --msj-texto: #fff1d6; --msj-eti: #ffcf7a;
+      --msj-bg: #3a2a0c; --msj-bg2: #4a3410; --msj-borde: #f2a541; --msj-texto: #fff1d6; --msj-eti: #ffcf7a; --bz-bg: rgba(255,255,255,.07);
       --obs-bg: #12343a; --obs-borde: #3cc4bf; --obs-eti: #7fe0db;
       --sombra: none;
     }
@@ -36,7 +36,7 @@
   :root[data-theme="dark"] {
     --bg: #0c181c; --card: #14252a; --texto: #e7eff1; --suave: #96aab0; --borde: #24393f;
     --ok: #62d394; --ok-bg: #163226; --pend: #f3bb5f; --pend-bg: #382b13; --no: #ff8f82; --no-bg: #3b1c19;
-    --msj-bg: #3a2a0c; --msj-bg2: #4a3410; --msj-borde: #f2a541; --msj-texto: #fff1d6; --msj-eti: #ffcf7a;
+    --msj-bg: #3a2a0c; --msj-bg2: #4a3410; --msj-borde: #f2a541; --msj-texto: #fff1d6; --msj-eti: #ffcf7a; --bz-bg: rgba(255,255,255,.07);
     --obs-bg: #12343a; --obs-borde: #3cc4bf; --obs-eti: #7fe0db;
     --sombra: none;
   }
@@ -320,6 +320,25 @@
   .asis-item.baja { background: var(--no-bg); color: var(--no); }
   .asis-nota { margin: 8px 0 0; font-size: .85rem; color: var(--suave); }
   .pr-extra { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--pend-bg); color: var(--pend); font-size: .9rem; }
+  /* Buzón: varios mensajes en una sola tarjeta */
+  .buzon .bz-lista { margin-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .bz-it { min-width: 0; overflow: hidden; background: var(--bz-bg); border-radius: 12px; border: 1px solid rgba(194,65,12,.18); }
+  .bz-it > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 10px 12px; min-height: 56px; -webkit-tap-highlight-color: transparent; }
+  .bz-it > summary::-webkit-details-marker { display: none; }
+  .bz-it > summary::after { content: "›"; flex: none; font-size: 1.5rem; line-height: 1; opacity: .6; transition: transform .2s; }
+  .bz-it[open] > summary::after { transform: rotate(90deg); }
+  .bz-punto { flex: none; width: 10px; height: 10px; border-radius: 50%; background: transparent; }
+  .bz-it.nuevo-msj .bz-punto { background: #c2410c; }
+  .bz-txt { flex: 1; min-width: 0; }
+  .bz-txt b { display: block; font-size: .95rem; overflow-wrap: anywhere; }
+  .bz-txt small { display: block; font-size: .78rem; font-weight: 800; opacity: .8; }
+  .bz-prev { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; opacity: .85; }
+  .bz-it[open] .bz-prev { display: none; }
+  .bz-f { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; font-size: .78rem; font-weight: 800; opacity: .85; }
+  .bz-f .nuevo { animation: none; font-size: .62rem; padding: 2px 7px; }
+  .bz-it .msj-txt { margin: 0; padding: 0 14px 14px 32px; }
+  .buzon > .nuevo { position: absolute; top: -12px; right: 16px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .de-maestro { margin-top: 6px; font-size: .82rem; font-weight: 800; color: var(--suave); overflow-wrap: anywhere; }
   .de-escuela { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); }
   .pie { color: var(--suave); font-size: .78rem; text-align: center; margin-top: 30px; grid-column: 1 / -1; }
 
@@ -532,8 +551,15 @@ function mostrarAcceso(msg) {
 }
 
 let MAESTRO = '';
+// Campos formativos (Primaria y Telesecundaria): orden oficial de la NEM
+const CAMPOS_NEM = [/^lenguajes/, /^saberes/, /^etica,? naturaleza/, /^de lo humano/];
+function ordenMateria(m) { const t = sinAcentos(m).trim(); const i = CAMPOS_NEM.findIndex(r => r.test(t)); return i < 0 ? 10 : i; }
 function iconoMateria(m) {
   const t = sinAcentos(m);
+  if (/^lenguajes/.test(t)) return '📖';
+  if (/^saberes/.test(t)) return '🔬';
+  if (/^etica,? naturaleza/.test(t)) return '🌎';
+  if (/^de lo humano/.test(t)) return '🤝';
   return /matem/.test(t) ? '📐' : /ingles|english|extranjera/.test(t) ? '🗣️' : /espanol|lengua|lectura|literatura|redacc/.test(t) ? '📖'
     : /quimic/.test(t) ? '⚗️' : /fisica/.test(t) && !/educacion/.test(t) ? '🧲' : /ciencia|biolog/.test(t) ? '🔬'
     : /tecnolog|informat|computac|program|robot/.test(t) ? '💻' : /historia/.test(t) ? '🏛️' : /geograf/.test(t) ? '🌎'
@@ -612,8 +638,35 @@ function render(d) {
 
   // 1) Mensajes del maestro (uno por maestro en modo escuela): lo primero que se ve
   const notas = Array.isArray(d.notas) && d.notas.length ? d.notas : (d.nota && d.nota.texto ? [d.nota] : []);
-  notas.filter(n => n && n.texto).forEach(n => {
-    const f = aFecha(n.fecha), quien = n.maestro || MAESTRO;
+  const quienDe = n => [n.maestro || MAESTRO, n.materia].filter(Boolean).join(' · ');
+  const msjs = notas.filter(n => n && n.texto);
+  if (msjs.length > 1) {
+    // Varios mensajes: un buzón con un renglón por mensaje; al tocarlo se abre completo
+    const quienes = new Set(msjs.map(n => n.maestro || ''));
+    const nuevos = msjs.filter(n => esReciente(aFecha(n.fecha), 7)).length;
+    A.push(`
+      <section class="mensaje buzon" aria-label="Mensajes">
+        <div class="msj-cab">
+          <span class="msj-ico" aria-hidden="true">✉️</span>
+          <div class="msj-quien"><span class="msj-eti">${quienes.size > 1 ? 'Mensajes de los maestros' : 'Mensajes del maestro'} (${msjs.length})</span>${quienes.size === 1 && quienDe(msjs[0]) ? `<small>${esc(quienDe(msjs[0]))}</small>` : ''}<small>Toque un mensaje para leerlo completo.</small></div>
+        </div>
+        ${nuevos ? `<span class="nuevo">${nuevos === 1 ? '1 nuevo' : nuevos + ' nuevos'}</span>` : ''}
+        <div class="bz-lista">${msjs.map((n, i) => {
+          const f = aFecha(n.fecha), nuevo = esReciente(f, 7), varios = quienes.size > 1;
+          const linea = [varios ? n.materia : '', f ? fDia.format(f) : '', nuevo ? 'Nuevo' : ''].filter(Boolean).join(' · ');
+          return `
+          <details class="bz-it${nuevo ? ' nuevo-msj' : ''}"${i === 0 && msjs.length <= 2 ? ' open' : ''}>
+            <summary>
+              <span class="bz-punto" aria-hidden="true"></span>
+              <span class="bz-txt">${varios ? `<b>${esc(n.maestro || MAESTRO || '')}</b>` : ''}<small>${esc(linea)}</small><span class="bz-prev">${esc(n.texto)}</span></span>
+            </summary>
+            <p class="msj-txt">${esc(n.texto)}</p>
+          </details>`;
+        }).join('')}</div>
+      </section>`);
+  }
+  if (msjs.length === 1) msjs.forEach(n => {
+    const f = aFecha(n.fecha), quien = quienDe(n);
     A.push(`
       <section class="mensaje" role="note" aria-label="Mensaje del maestro">
         <div class="msj-cab">
@@ -680,6 +733,7 @@ function render(d) {
             <div class="meta"><span class="chip">${esc(a.tipo || 'Aviso')}${esReciente(f, 3) ? '<span class="nuevo">Nuevo</span>' : ''}</span><span>${f ? esc(fDia.format(f)) : ''}</span></div>
             <h4>${esc(a.titulo)}</h4>
             ${a.texto ? `<p>${esc(a.texto)}</p>` : ''}
+            ${a.de !== 'escuela' && a.maestro ? `<div class="de-maestro">👤 ${esc([a.maestro, a.materia].filter(Boolean).join(' · '))}</div>` : ''}
           </div>
         </article>`);
     });
@@ -740,9 +794,11 @@ function render(d) {
     if (!lista.length) return htmlSemanas(lista);
     const grupos = new Map();
     lista.forEach(a => { const m = String(a.materia).trim(); if (!grupos.has(m)) grupos.set(m, []); grupos.get(m).push(a); });
-    return [...grupos.keys()].sort((x, y) => x.localeCompare(y, 'es')).map(m => {
+    // Un solo maestro para todo (Primaria, modo individual): no se repite su nombre en cada tarjeta
+    const unSoloMaestro = new Set(acts.map(a => a.maestro || '')).size <= 1;
+    return [...grupos.keys()].sort((x, y) => ordenMateria(x) - ordenMateria(y) || x.localeCompare(y, 'es')).map(m => {
       const l = grupos.get(m), c = t => l.filter(a => a.e === t).length;
-      const quien = [...new Set(l.map(a => a.maestro).filter(Boolean))].join(' · ');
+      const quien = unSoloMaestro ? '' : [...new Set(l.map(a => a.maestro).filter(Boolean))].join(' · ');
       const obs = l.some(a => String(a.comentario || '').trim());
       const cif = [['ok', c('ok'), c('ok') === 1 ? 'entregada' : 'entregadas'], ['pend', c('pend'), c('pend') === 1 ? 'pendiente' : 'pendientes'], ['no', c('no'), 'sin entregar']]
         .filter((x, i) => i === 0 || x[1]).map(([k, n, t]) => `<span class="${k}">${ESTADO[k][0]} ${n} ${t}</span>`).join('');
